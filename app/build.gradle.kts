@@ -11,8 +11,8 @@ android {
         applicationId = "com.quienllama"
         minSdk = 29          // CallScreeningService + RoleManager (Android 10+)
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 6
+        versionName = "1.3.2"
     }
 
     buildTypes {

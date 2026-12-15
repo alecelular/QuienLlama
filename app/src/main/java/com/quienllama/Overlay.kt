@@ -100,6 +100,8 @@ object Overlay {
         }
     }
 
+    fun isShowing(): Boolean = view != null
+
     fun dismiss() {
         handler.removeCallbacks(autoHide)
         val v = view ?: return

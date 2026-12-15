@@ -14,6 +14,10 @@ object Announcer {
      */
     const val LOCK_DELAY_MS = 1500L
 
+    /** Con el teléfono desbloqueado: demora y refuerzo para quedar sobre la pantalla de llamada. */
+    const val UNLOCKED_DELAY_MS = 900L
+    const val UNLOCKED_REFRESH_MS = 2500L
+
     fun resolve(ctx: Context, number: String): MatchResult =
         SuffixMatcher.match(number, ContactCache.get(ctx), Prefs.minDigits(ctx))
 
@@ -57,7 +61,16 @@ object Announcer {
                 if (!LockScreen.show(app, msg, secs)) Overlay.show(app, msg, secs, overLockScreen = true)
             }, LOCK_DELAY_MS)
         } else {
-            Overlay.show(app, msg, secs)
+            // Con el teléfono desbloqueado la pantalla de llamada aparece un instante DESPUÉS de que
+            // el sistema nos avisa y tapaba el cartel: se muestra con demora y se refuerza una vez.
+            val h = Handler(Looper.getMainLooper())
+            // Además, un aviso tipo notificación emergente: en Samsung el aviso de llamada del propio
+            // teléfono (arriba) queda por encima de los carteles flotantes y los tapa.
+            LockScreen.show(app, msg, secs)
+            h.postDelayed({ Overlay.show(app, msg, secs) }, UNLOCKED_DELAY_MS)
+            h.postDelayed({
+                if (Overlay.isShowing()) Overlay.show(app, msg, (secs - (UNLOCKED_REFRESH_MS / 1000).toInt()).coerceAtLeast(3))
+            }, UNLOCKED_REFRESH_MS)
         }
         return msg
     }
